@@ -7,8 +7,9 @@
 #                               a room in Element), so that someone looks; it changes nothing
 #
 # The result is the run's summary. The token is the environment matrix's secret MATRIX_ACCESS_TOKEN: the
-# access token of the account the space is run as, at level 100 in the space and every room. The environment
-# lets only main deploy, so a pull request's code never sees it.
+# access token of the account the space is run as, at level 100 in the space and every room, made once by
+# python -m matrix_space.login so that it does not expire (README). The environment lets only main deploy, so a
+# pull request's code never sees it.
 name: Space
 on:
   push:
