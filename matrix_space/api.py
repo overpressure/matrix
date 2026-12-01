@@ -30,8 +30,8 @@ def q(text: str) -> str:
 class Api:
     """A client for one account on one homeserver."""
 
-    def __init__(self, base: str, token: str) -> None:
-        """Talk to the client API at @p base as the account whose access token is @p token."""
+    def __init__(self, base: str, token: str | None) -> None:
+        """Talk to the client API at @p base as the account whose access token is @p token (None: to log in)."""
         self.base = base.rstrip("/")
         self._token = token
         self.txn = int(time.time() * 1000)
@@ -52,7 +52,8 @@ class Api:
         data = raw if raw is not None else None if body is None else json.dumps(body).encode()
         for _ in range(10):
             request = urllib.request.Request(url, data=data, method=method)  # noqa: S310  # the configured https homeserver
-            request.add_header("Authorization", "Bearer " + self._token)
+            if self._token:
+                request.add_header("Authorization", "Bearer " + self._token)
             if data is not None:
                 request.add_header("Content-Type", content_type)
             try:
@@ -77,6 +78,25 @@ class Api:
                 raise MatrixError(message) from None
         message = f"{method} {path}: still rate-limited"
         raise MatrixError(message)
+
+    def login(self, user: str, password: str, device_id: str, display_name: str) -> dict[str, Any]:
+        """Log in with a password as device @p device_id and return the server's answer (no refresh token asked for).
+
+        A server whose logins go through MAS gives such a login a token that does not expire; a login that asks
+        for a refresh token gets one that does. The same device ID ends that device's earlier session.
+        """
+        body = {
+            "type": "m.login.password",
+            "identifier": {"type": "m.id.user", "user": user},
+            "password": password,
+            "device_id": device_id,
+            "initial_device_display_name": display_name,
+        }
+        return self.call("POST", "/login", body)
+
+    def logout(self) -> None:
+        """End this token's session."""
+        self.call("POST", "/logout", {})
 
     def whoami(self) -> str:
         """Return the account's user ID."""
