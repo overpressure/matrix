@@ -135,10 +135,19 @@ Each run's summary lists what differed, changed or was posted. Runs of one workf
    person's: its token can be replaced without anyone losing their login, and the space's history shows what
    the bot did. An owner invites it into the space and every room and raises it to 100 there (Element: Room
    settings, Roles & Permissions). The owners stay at 100 themselves and list themselves in `people.yaml`.
-2. **Its access token** (Element, signed in as the bot: Settings, Help & About, Access Token; then close that
-   session without signing out, which would end the token) as the secret `MATRIX_ACCESS_TOKEN` of an
-   environment `matrix` in this repository's settings, with deployments limited to `main`. A pull request's
-   code never sees it.
+2. **Its access token** as the secret `MATRIX_ACCESS_TOKEN` of an environment `matrix` in this repository's
+   settings, with deployments limited to `main`. A pull request's code never sees it. An owner makes the token
+   once, on their own computer, and pipes it straight into the secret:
+
+   ```sh
+   uv run python -m matrix_space.login | gh secret set MATRIX_ACCESS_TOKEN --env matrix --repo overpressure/matrix
+   ```
+
+   It asks for the bot's account and password and logs in as the device `overpressure-github`, asking for no
+   refresh token: matrix.org's logins go through MAS, which gives such a login a token without an expiry. The
+   token Element shows (Settings, Help & About) is no use here: Element renews it, and once copied out it dies
+   within a day. The helper refuses a token that expires. Running it again replaces the session and its token;
+   signing the session `overpressure-github` out or changing the bot's password ends the token.
 3. **A first run of each workflow by hand** without *apply*: the summaries show what the settings would change
    and what would be announced.
 
@@ -146,6 +155,7 @@ Each run's summary lists what differed, changed or was posted. Runs of one workf
 
 ```sh
 uv run python -m matrix_space --check            # the settings and the icons; no token
+uv run python -m matrix_space.login              # the bot's token that does not expire (see above)
 MATRIX_ACCESS_TOKEN=... uv run python -m matrix_space            # what differs, nothing changed
 MATRIX_ACCESS_TOKEN=... uv run python -m matrix_space --apply    # change it
 MATRIX_ACCESS_TOKEN=... uv run python -m matrix_space.announce   # what would be announced
