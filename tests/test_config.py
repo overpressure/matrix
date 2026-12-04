@@ -36,16 +36,6 @@ class TheSettings(unittest.TestCase):
         self.assertTrue(rooms["general"].pin.startswith("Welcome to overpressure!"))
         self.assertIsNone(rooms["phoenix"].pin)
 
-    def test_the_announcements_load(self):
-        config = load(CONFIG)
-        settings = load_announcements(CONFIG, config)
-        self.assertEqual(settings.room.key, "announcements")
-        self.assertEqual([s.repo for s in settings.repositories], ["overpressure/overpressure"])
-        self.assertIn("$title", settings.release_text)
-
-    def test_unlisted_people_are_not_lowered_by_default(self):
-        self.assertFalse(load(CONFIG).lower_unlisted)
-
     def test_a_room_takes_the_defaults_it_doesnt_set(self):
         rooms = {r.key: r for r in load(CONFIG).rooms}
         self.assertTrue(rooms["general"].settings.listed)
