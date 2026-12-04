@@ -46,6 +46,34 @@ Talking to Matrix needs the bot's token (`MATRIX_ACCESS_TOKEN`): a run without `
 - A new headset's room needs its icon in [overpressure/brand](https://github.com/overpressure/brand) first
   ([a new headset's room](README.md#a-new-headsets-room)).
 
+## Testing policy
+
+Tests are a maintenance liability unless they provide meaningful regression protection.
+
+- Write the minimum number of tests necessary to verify meaningful behavior.
+- Test behavior and contracts, not implementation details.
+- Do not test static text, labels, constants, styling, or hardcoded configuration unless explicitly required by a
+  specification.
+- Do not write tests asserting the absence of intentionally removed features, files, functions, or fields unless
+  their absence is an active security or compatibility requirement.
+- Remove obsolete tests when their corresponding functionality is intentionally removed.
+- Do not test private helpers, trivial getters, or framework functionality without a concrete reason.
+- Do not duplicate coverage already provided by existing tests.
+- Do not reproduce production logic inside test assertions.
+- Do not add tests solely to increase coverage metrics.
+- Prefer extending or consolidating existing tests over creating new ones.
+- Never remove or weaken tests merely to make a failing build pass.
+
+Before adding a test, answer:
+
+1. What concrete regression would this test detect?
+2. Would this regression matter to a user or system consumer?
+3. Is this behavior already covered?
+4. Would the test survive a behavior-preserving refactor?
+
+If a test cannot be justified, do not write it. Adding zero tests is an acceptable outcome. Before completing a task,
+review all new and modified tests and remove unnecessary, redundant, brittle, or obsolete assertions.
+
 ## Changes
 
 A branch and a pull request against `main`, titled as a conventional commit; merged by rebase or squash once `ci`
