@@ -4,6 +4,7 @@ Welcome to overpressure! We run Linux and a SteamOS-compatible userspace on stan
 - **Help:** #overpressure-help:matrix.org, one thread per problem.
 - **Bugs and features:** GitHub issues. Chat moves fast; issues are where we track and fix things.
 - **Security problems:** report them privately on GitHub (the repository's Security tab), never in chat.
+- **Sponsor:** https://github.com/sponsors/overpressure, the tip jar for the running costs and the next headsets.
 
 **Rules**
 
